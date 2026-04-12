@@ -1,3 +1,3 @@
 [submodule "renamer/adba"]
-	path = renamer/adba
+	path = src/adba
 	url = git@github.com:negolith/adba.git
