@@ -48,5 +48,6 @@ The application follows a modular, process-separated architecture:
 
 ## 4. Key Constraints & Tech Decisions
 - **Multiprocessing:** Required due to Python's GIL to ensure that long-running hashing tasks do not freeze the UI.
+- **Independence:** The application must run independently of the rest of the system's Python environment. This means it cannot rely on extra libraries provided via `PYTHONPATH`; all dependencies must be bundled or managed internally.
 - **Embedded Browser:** Using `QWebEngineView` allows us to build a rich, responsive UI with web technologies while maintaining a native desktop presence.
 - **Rich Logging:** Centralized logging across all processes to provide a consistent and human-readable audit trail.

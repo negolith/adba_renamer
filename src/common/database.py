@@ -22,13 +22,31 @@ class Database:
                     file_path TEXT UNIQUE,
                     file_size INTEGER,
                     status TEXT, -- PENDING, HASHING, HASHED, MATCHED, COMPLETED, ERROR
-                    ed2k_hash TEXT,
-                    anime_id INTEGER,
-                    episode_id INTEGER,
-                    anime_name TEXT,
-                    episode_number TEXT,
-                    episode_name TEXT,
+                    
+                    -- AniDB/ADBA Metadata
+                    aid INTEGER,
+                    fid INTEGER,
+                    gid INTEGER,
+                    eid INTEGER,
+                    ed2k TEXT,
+                    crc32 TEXT,
+                    
+                    group_short_name TEXT,
                     group_name TEXT,
+                    state INTEGER,
+                    
+                    romaji_name TEXT,
+                    type TEXT,
+                    anime_total_episodes INTEGER,
+                    highest_episode_number INTEGER,
+                    
+                    epno TEXT,
+                    ep_name TEXT,
+                    
+                    anidb_file_name TEXT,
+                    file_type_extension TEXT,
+                    
+                    -- Processing logic
                     target_path TEXT,
                     error_message TEXT,
                     added_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
@@ -38,7 +56,8 @@ class Database:
             
             # Index for performance
             cursor.execute('CREATE INDEX IF NOT EXISTS idx_files_status ON files(status)')
-            cursor.execute('CREATE INDEX IF NOT EXISTS idx_files_ed2k ON files(ed2k_hash)')
+            cursor.execute('CREATE INDEX IF NOT EXISTS idx_files_ed2k ON files(ed2k)')
+            cursor.execute('CREATE INDEX IF NOT EXISTS idx_files_aid ON files(aid)')
             
             conn.commit()
         logger.info(f"Database initialized at {self.db_path}")
@@ -58,15 +77,19 @@ class Database:
             return False
 
     def update_status(self, file_id, status, **kwargs):
-        updates = [f"{k} = ?" for k in kwargs.keys()]
-        updates.append("status = ?")
-        updates.append("updated_at = CURRENT_TIMESTAMP")
-        
-        values = list(kwargs.values())
-        values.append(status)
-        values.append(file_id)
-        
-        query = f"UPDATE files SET {', '.join(updates)} WHERE id = ?"
+        if not kwargs:
+            query = "UPDATE files SET status = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?"
+            values = [status, file_id]
+        else:
+            updates = [f"{k} = ?" for k in kwargs.keys()]
+            updates.append("status = ?")
+            updates.append("updated_at = CURRENT_TIMESTAMP")
+            
+            values = list(kwargs.values())
+            values.append(status)
+            values.append(file_id)
+            
+            query = f"UPDATE files SET {', '.join(updates)} WHERE id = ?"
         
         try:
             with self._get_connection() as conn:
@@ -79,9 +102,10 @@ class Database:
     def get_pending_files(self, status='PENDING'):
         try:
             with self._get_connection() as conn:
+                conn.row_factory = sqlite3.Row
                 cursor = conn.cursor()
                 cursor.execute("SELECT * FROM files WHERE status = ?", (status,))
-                return cursor.fetchall()
+                return [dict(row) for row in cursor.fetchall()]
         except Exception as e:
             logger.error(f"Failed to fetch files from database: {e}")
             return []
@@ -89,9 +113,11 @@ class Database:
     def get_file_by_path(self, file_path):
         try:
             with self._get_connection() as conn:
+                conn.row_factory = sqlite3.Row
                 cursor = conn.cursor()
                 cursor.execute("SELECT * FROM files WHERE file_path = ?", (file_path,))
-                return cursor.fetchone()
+                row = cursor.fetchone()
+                return dict(row) if row else None
         except Exception as e:
             logger.error(f"Failed to fetch file by path: {e}")
             return None
