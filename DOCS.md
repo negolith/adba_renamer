@@ -27,8 +27,9 @@ The application follows a modular, process-separated architecture:
 
 ### C. Worker Engine (Multiprocessing)
 - **Scanner:** Monitors specified folders for new files using `watchdog` or scheduled intervals.
-- **Hasher:** Background process dedicated to calculating ED2K hashes (essential for AniDB identification).
+- **Hasher:** Background process dedicated to calculating ED2K hashes (essential for AniDB identification). Uses unique process-specific temporary cache files to avoid `adba` cache race conditions.
 - **Processor:** Interacts with the `adba` library to fetch metadata and performs the final file move/rename.
+- **Renamer:** Moves/Renames files after verifying integrity via ED2K hash of the destination.
 
 ### D. Data & State
 - **Storage:** SQLite database to track file states (Hashed, Matched, Renamed) and prevent redundant processing.
@@ -51,3 +52,4 @@ The application follows a modular, process-separated architecture:
 - **Independence:** The application must run independently of the rest of the system's Python environment. This means it cannot rely on extra libraries provided via `PYTHONPATH`; all dependencies must be bundled or managed internally.
 - **Embedded Browser:** Using `QWebEngineView` allows us to build a rich, responsive UI with web technologies while maintaining a native desktop presence.
 - **Rich Logging:** Centralized logging across all processes to provide a consistent and human-readable audit trail.
+- **Dynamic Configuration:** The `RenamerWorker` reloads its renaming template from the configuration file before every file operation. This allows users to change naming conventions via the UI/config file and see immediate results without restarting the application processes.

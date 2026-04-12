@@ -16,7 +16,7 @@ def test_db_adba():
     log_queue = setup_logging()
     logger = get_logger("TestDB")
     
-    db_path = "test_adba.db"
+    db_path = os.path.join(os.path.dirname(__file__), "test_adba.db")
     if os.path.exists(db_path):
         os.remove(db_path)
     

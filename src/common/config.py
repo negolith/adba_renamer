@@ -17,7 +17,7 @@ DEFAULT_CONFIG = {
         "log_path": "adba_renamer.log",
     },
     "renaming": {
-        "template": "[{group}] {title} - {episode} - {ep_name} [{crc}]",
+        "template": "{romaji_name} - {epno} [{group_short_name}][{crc32}].{file_type_extension}",
         "move_files": True,
         "conflict_strategy": "error", # error, skip, rename
     },

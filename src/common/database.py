@@ -6,7 +6,7 @@ logger = logging.getLogger(__name__)
 
 class Database:
     def __init__(self, db_path):
-        self.db_path = db_path
+        self.db_path = os.path.abspath(db_path)
         self._initialize()
 
     def _get_connection(self):

@@ -7,15 +7,20 @@
 - [x] Organize project structure (created `tests/` directory).
 
 ## Phase 2: The Core "Workers" (Multiprocessing)
-- [ ] Implement the ED2K Hasher (CPU-bound worker).
-- [ ] Implement the Scanner (Watchdog or scheduled scan).
-- [ ] Develop the metadata abstraction layer for the `adba` library.
-- [ ] Implement the file movement and renaming logic.
+- [x] Implement the ED2K Hasher (CPU-bound worker).
+- [x] Implement the Scanner (Watchdog or scheduled scan).
+- [x] Develop the metadata abstraction layer for the `adba` library.
+- [x] Implement the file movement and renaming logic (Robust copy-verify-delete with hash check).
+- [x] Refine Renamer default template and formatting based on `adba` CLI output.
+- [x] Support for user-defined renaming templates via configuration.
+- [x] Dynamic template reloading for long-term execution without restart.
+- [x] Verification tests for all workers (Hasher, Scanner, Renamer, Dynamic Reload).
 
-## Phase 3: Web-Based Management (Flask)
-- [ ] Set up the Flask server structure.
+## Phase 3: Web-Based Management (Flask) *
+- [ ] Set up the Flask server structure. *
 - [ ] Create API endpoints for configuration and job status.
 - [ ] Build the web dashboard and settings page.
+- [ ] Implement manual scan/re-hash triggers.
 
 ## Phase 4: Native Desktop Shell (PyQt/PySide)
 - [ ] Create the System Tray icon and context menu.
