@@ -55,7 +55,7 @@ class RenamerWorker:
             # Clean up metadata for formatting (handle Nones)
             clean_data = {k: (v if v is not None else "") for k, v in file_data.items()}
             
-            # Additional formatting for common fields
+            # 1. Field Post-processing: Apply formatting to common fields
             # Pad epno to 2 digits if it's numeric and less than 100
             try:
                 epno_val = str(clean_data.get('epno', ''))
@@ -65,7 +65,11 @@ class RenamerWorker:
                 if match:
                     base_ep = match.group(1)
                     suffix = epno_val[len(base_ep):]
-                    clean_data['epno'] = base_ep.zfill(2) + suffix
+                    # Only pad if it's less than 2 digits (e.g., '2' -> '02', but '102' stays '102')
+                    if len(base_ep) < 2:
+                        clean_data['epno'] = base_ep.zfill(2) + suffix
+                    else:
+                        clean_data['epno'] = epno_val
             except (ValueError, TypeError):
                 pass
 
@@ -73,7 +77,11 @@ class RenamerWorker:
             if 'crc32' in clean_data and clean_data['crc32']:
                 clean_data['crc32'] = str(clean_data['crc32']).upper()
 
-            # Additional cleanup for file system safety
+            # Normalize other common fields if needed (e.g. state can indicate version)
+            # AniDB state bitmask might contain version info but we usually get epno directly with 'v' suffix
+
+            # 2. Better Special Character Handling: Sanitize for file system safety
+            # Characters that are often problematic in AniDB titles or Windows filesystems
             for k in ['romaji_name', 'ep_name', 'group_name', 'group_short_name']:
                 if k in clean_data:
                     clean_data[k] = self._sanitize_filename(str(clean_data[k]))
@@ -87,8 +95,10 @@ class RenamerWorker:
                 return False
 
             # Ensure target directory structure exists
-            # Convention: Anime Title / [Group] Anime Title - 01 [CRC].ext
-            target_dir = os.path.join(self.output_path, clean_data['romaji_name'])
+            # Convention: Anime Title / New Filename.ext
+            # We sanitize the romaji_name separately for the directory path
+            sanitized_title = clean_data['romaji_name']
+            target_dir = os.path.join(self.output_path, sanitized_title)
             if not os.path.exists(target_dir):
                 os.makedirs(target_dir, exist_ok=True)
             
@@ -174,6 +184,10 @@ class RenamerWorker:
 
     def _sanitize_filename(self, filename: str) -> str:
         """Removes invalid filesystem characters and Windows-prohibited names."""
+        # AniDB titles often contain characters that are problematic on Windows.
+        # We replace some specific common characters with safer alternatives if needed.
+        # For now, just remove invalid characters as per standard.
+        
         invalid = '<>:"/\\|?*'
         for char in invalid:
             filename = filename.replace(char, '')
