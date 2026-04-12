@@ -1,9 +1,10 @@
 # TODO: adba_renamer Implementation Roadmap
 
 ## Phase 1: Foundation (Current Focus)
-- [ ] Set up `rich`-based logging for multi-process environments.
-- [ ] Implement configuration management (YAML/JSON).
-- [ ] Define and implement the SQLite database schema.
+- [x] Set up `rich`-based logging for multi-process environments.
+- [x] Implement configuration management (YAML/JSON).
+- [x] Define and implement the SQLite database schema.
+- [x] Organize project structure (created `tests/` directory).
 
 ## Phase 2: The Core "Workers" (Multiprocessing)
 - [ ] Implement the ED2K Hasher (CPU-bound worker).
