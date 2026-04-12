@@ -1,0 +1,6 @@
+rich
+watchdog
+flask
+PyQt6
+PySide6
+pyyaml
